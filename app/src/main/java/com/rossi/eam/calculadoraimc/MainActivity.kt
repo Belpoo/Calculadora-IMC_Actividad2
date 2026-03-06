@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +45,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-//este maneja la lógica
+//este maneja estado y UI
 fun ImcScreen() {
 
     val  snackbarHostState = remember { SnackbarHostState() }
@@ -64,51 +66,57 @@ fun ImcScreen() {
                 title = { Text(text = "Calculadora de IMC") }
             )
         },
-        floatingActionButton= {
-            FloatingActionButton (
+        floatingActionButton = {
+            FloatingActionButton(
                 onClick = {
-                val pesoNum = peso.toDoubleOrNull()
-                val estaturaNum = estatura.toDoubleOrNull()
+                    val pesoNum = peso.toDoubleOrNull()
+                    val estaturaNum = estatura.toDoubleOrNull()
 
-                if (pesoNum == null || estaturaNum == null || estaturaNum == 0.0) {
+                    if (pesoNum == null || estaturaNum == null || estaturaNum == 0.0) {
 
-                    scope.launch {
-                        snackbarHostState.showSnackbar("Ingrese datos validos")
-                    }
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Ingrese datos validos")
+                        }
 
-                } else {
-                    val result = pesoNum / (estaturaNum * estaturaNum)
-                    imc = "%.2f".format(result)
+                    } else {
+                        val result = pesoNum / (estaturaNum * estaturaNum)
+                        imc = "%.2f".format(result)
 
-                    categoria = when {
-                        result < 18.5 -> "Bajo de peso"
-                        result < 25 -> "Normal"
-                        result < 30 -> "Sobrepeso"
-                        else -> "Obesidad"
-                    }
+                        categoria = when {
+                            result < 18.5 -> "Bajo de peso"
+                            result < 25 -> "Normal"
+                            result < 30 -> "Sobrepeso"
+                            else -> "Obesidad"
+                        }
 
-                    scope.launch {
-                        snackbarHostState.showSnackbar("IMC calculado exitosamente")
+                        scope.launch {
+                            snackbarHostState.showSnackbar("IMC calculado exitosamente")
+                        }
                     }
                 }
-                }
-            )
+            ) {
+                Text("=", fontSize = 24.sp)
+            }
         }
-
     ) { innerPadding ->
         Column (
             modifier = Modifier
                 .padding(innerPadding)
                 .padding(24.dp) //este es el margen externo de la pantalla
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(32.dp) // Espacio entre formulario y resultado
         ) {
 
             FormularioImc(
                 nombre,
                 peso,
                 estatura,
-                onNombreChange = { nombre = it },
-                onPesoChange = { peso = it },
-                onEstaturaChange = { estatura = it }
+                imc,
+                categoria,
+                { nombre = it },
+                { peso = it },
+                { estatura = it },
+                modifier = Modifier.padding(innerPadding)
             )
 
             ResultadoImc(nombre, imc, categoria)
@@ -121,9 +129,12 @@ fun FormularioImc(
     nombre: String,
     peso: String,
     estatura: String,
+    imc: String,
+    categoria: String,
     onNombreChange: (String) -> Unit,
     onPesoChange: (String) -> Unit,
-    onEstaturaChange: (String) -> Unit
+    onEstaturaChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ){
     Column {
 
